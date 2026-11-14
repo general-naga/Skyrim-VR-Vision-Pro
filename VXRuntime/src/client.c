@@ -353,7 +353,11 @@ static void ini_put(ini_out *o, size_t at, const char *text, size_t n) {
 static pthread_mutex_t g_ini_write_lock = PTHREAD_MUTEX_INITIALIZER;
 static int ini_write(const char *file, const char *app, const char *key, const char *value) {
     if (!file || !*file) { vx_set_last_error(87); return 0; }
-    if (!app) return 1;                                             // (Windows: flush its cache of the file; there is none here)
+    if (!app) {
+        if (!key && !value) return 1;                               // (Windows: flush its cache of the file; there is none here)
+        vx_set_last_error(87);
+        return 0;
+    }
     static int trace = -1;                                          // VXRT_TRACE_FILES: what the program writes (which settings it keeps between runs)
     if (trace < 0) trace = getenv("VXRT_TRACE_FILES") != NULL;
     char ov[256]; const char *src = NULL;
@@ -394,7 +398,7 @@ static int ini_write(const char *file, const char *app, const char *key, const c
                 tail = o.n;
             } else {
                 ini_put(&o, o.n, p, (size_t)(next - p));
-                if (line[0] || eq) { if (o.s[o.n - 1] != '\n') ini_put(&o, o.n, "\r\n", 2); tail = o.n; }
+                if ((line[0] && line[0] != ';') || eq) { if (o.s[o.n - 1] != '\n') ini_put(&o, o.n, "\r\n", 2); tail = o.n; }
             }
         } else ini_put(&o, o.n, p, (size_t)(next - p));
         p = next;
