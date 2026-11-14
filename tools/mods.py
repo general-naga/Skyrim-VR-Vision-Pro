@@ -270,7 +270,7 @@ def _fetch_external(m, lst, wait=0):
     if marker.is_file() and marker.read_text().strip() == x['md5'].lower() and _tree_ok(m, tree):
         print(f"{m['id']}: already fetched and unpacked (md5 {x['md5']})"); return False
     import nexus
-    try: found = nexus.external_fetch(m.get('name') or m['id'], x['url'], x['file_name'], x['md5'], wait=wait)
+    try: found = nexus.external_fetch(m.get('name') or m['id'], x['url'], x['file_name'], x['md5'], wait=wait, page=x.get('page'))
     except nexus.Skipped as e:
         print(f"{m['id']}: {e}", file=sys.stderr); return None
     with tempfile.TemporaryDirectory() as t:

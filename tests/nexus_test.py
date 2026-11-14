@@ -386,10 +386,11 @@ class Installer(Base):
             r = nexus.fetch_file('skyrimspecialedition', '7', None, md5=Fake.md5, wait=10, name='Texture Mod')
         self.assertEqual(Path(r['path']).read_bytes(), ZIP)
         self.assertEqual(self.opened, ['https://www.nexusmods.com/skyrimspecialedition/mods/7?tab=files&file_id=9'])
-        self.assertIn('not Premium', self.err.getvalue()); self.assertNotIn(KEY, self.err.getvalue())
+        self.assertIn('free account', self.err.getvalue()); self.assertNotIn(KEY, self.err.getvalue())
 
-    def test_key_without_premium_still_stops_for_a_terminal_user(self):
-        with self.assertRaises(nexus.NotPremium): nexus.fetch_file('skyrimspecialedition', '7', '9', md5=Fake.md5, wait=0)
+    def test_key_without_premium_falls_back_for_a_terminal_user(self):
+        # Free accounts get no API download link: fetch_file falls back to the Downloads folder (wait=0 => Skipped).
+        with self.assertRaises(nexus.Skipped): nexus.fetch_file('skyrimspecialedition', '7', '9', md5=Fake.md5, wait=0)
 
     def test_no_key_opens_each_page_once_and_takes_the_download(self):
         os.environ.pop('NEXUS_API_KEY', None)
