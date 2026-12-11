@@ -12,8 +12,11 @@ id=${EXPANDED_CODE_SIGN_IDENTITY:--}
 n=0
 for f in "$src"/VXA_*.framework "$VXRT_LIBDIR"/game_fw/VXA_*.framework; do
     [ -d "$f" ] || continue
-    ditto "$f" "$dst/$(basename "$f")"
-    codesign --force --sign "$id" --timestamp=none --generate-entitlement-der "$dst/$(basename "$f")"
+    name=$(basename "$f")
+    ditto "$f" "$dst/$name"
+    # Documents/iCloud File Provider stamps FinderInfo/fpfs on trees under ~/Documents; codesign rejects that.
+    xattr -cr "$dst/$name" 2>/dev/null || true
+    codesign --force --sign "$id" --timestamp=none --generate-entitlement-der "$dst/$name"
     n=$((n + 1))
 done
 echo "embed_aot_frameworks: $n frameworks signed with ${EXPANDED_CODE_SIGN_IDENTITY_NAME:-$id}"
